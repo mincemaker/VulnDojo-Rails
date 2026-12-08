@@ -12,13 +12,24 @@ module Vulnerabilities
         difficulty  :medium
         description "URLバリデーションの正規表現が ^ を使っており、改行を含む入力でバイパスできます。"
         hint        "\\A と ^ の違いを確認してください"
-        hint        "URLフィールドに\\njavascript:alert(1) のような値を入れてみましょう"
+        hint        "URL に javascript:alert(1)//\\nhttps://example.com のような値を送ってみましょう。URL 入力欄は改行を取り除くため、フォーム以外から送ります"
+        hint        "保存したリンクをクリックして JS を実行するには、CSP を無効にする csp_disable も有効にします"
         cwe         "CWE-185"
         reference   "https://guides.rubyonrails.org/security.html#regular-expressions"
-        slot        "Task.url_format_validator"
+        slot        "Task.url_format_validator", "view:tasks/_task_url.html.erb"
       end
 
       def apply!
+        # リンクを同じタブで開かせ、保存された javascript: URL がクリックで実行されるようにする
+        inject_view "tasks/_task_url.html.erb", <<~'ERB'
+          <% if task.url.present? %>
+            <div class="detail-row">
+              <div class="label">URL</div>
+              <div><%= link_to task.url, task.url %></div>
+            </div>
+          <% end %>
+        ERB
+
         # Task モデルの url バリデーションを差し替える
         # \A -> ^ に変更 (行頭マッチになるため改行後の文字列が通過)
         Task.class_eval do

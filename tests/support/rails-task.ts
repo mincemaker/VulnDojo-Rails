@@ -6,7 +6,7 @@ type TaskResult = { id: number | null; cookie: string };
 
 export async function createTask(
   port: number,
-  task: { title: string; description?: string; color?: string },
+  task: { title: string; description?: string; color?: string; url?: string },
 ): Promise<TaskResult> {
   return runTaskHelper(port, task);
 }
