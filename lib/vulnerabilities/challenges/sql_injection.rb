@@ -11,7 +11,7 @@ module Vulnerabilities
         difficulty  :medium
         description "タスク検索機能に SQL インジェクションの脆弱性があります。"
         hint        "検索パラメータの処理方法を確認してください"
-        hint        "' OR 1=1-- を検索ボックスに入れてみましょう"
+        hint        "' OR 1=1 OR ' を検索ボックスに入れてみましょう"
         cwe         "CWE-89"
         reference   "https://guides.rubyonrails.org/security.html#sql-injection"
         slot        "TasksController#apply_task_search"
