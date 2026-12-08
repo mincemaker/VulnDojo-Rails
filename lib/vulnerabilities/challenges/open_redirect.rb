@@ -25,7 +25,7 @@ module Vulnerabilities
 
           def safe_redirect_to(url, fallback:)
             if url.present?
-              redirect_to url, allow_other_host: true  # 検証なし — Open Redirect 脆弱性
+              redirect_to url, allow_other_host: true  # 検証なし。Open Redirect の脆弱性
             else
               redirect_to fallback
             end

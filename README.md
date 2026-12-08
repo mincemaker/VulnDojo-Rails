@@ -1,4 +1,4 @@
-# 📋 タスク管理 — 脆弱性診断学習プラットフォーム
+# 脆弱性診断学習プラットフォーム
 
 Rails 製の CRUD アプリに、**環境変数ひとつで脆弱性を注入できる仕組み**を組み込んだ学習用プラットフォームです。
 
@@ -110,9 +110,9 @@ docker compose down -v     # 停止＋ボリューム削除（DBリセット）
 | フィールド | バリデーション |
 |----------|----------------|
 | `title` | `presence: true` |
-| `url` | `format: { with: /\Ahttps?:\/\/.+\z/ }` — `\A\z` アンカーで正規表現バイパス防止 |
+| `url` | `format: { with: /\Ahttps?:\/\/.+\z/ }`。`\A\z` アンカーで正規表現バイパス防止 |
 | `attachment` | MIME ホワイトリスト + 10MB 上限 |
-| `name` | `format: { with: /\A[\p{Word}-]+\z/ }` — 文字・数字・`_`・`-` のみ。`\A\z` アンカーで改行を挟んだ値も拒否 |
+| `name` | `format: { with: /\A[\p{Word}-]+\z/ }`。文字・数字・`_`・`-` のみ。`\A\z` アンカーで改行を挟んだ値も拒否 |
 | `email` | 形式・一意性検証 |
 | `password` | 8文字以上 |
 
@@ -179,12 +179,12 @@ app/ (安全なコード)                    lib/vulnerabilities/ (注入レイ�
 | `sql_injection_order` | SQL Injection via ActiveRecord order() | Injection | Medium | CWE-89 |
 | `csrf_skip` | CSRF protection disabled | CSRF | Easy | CWE-352 |
 | `open_redirect` | Open Redirect via return_to | Redirect | Easy | CWE-601 |
-| `idor` | IDOR — Insecure Direct Object Reference | Authorization | Easy | CWE-639 |
-| `session_fixation` | Session Fixation — reset_session 無効化 | Session | Medium | CWE-384 |
+| `idor` | Insecure Direct Object Reference (IDOR) | Authorization | Easy | CWE-639 |
+| `session_fixation` | Session Fixation | Session | Medium | CWE-384 |
 | `mass_assignment` | Mass Assignment via permit! | Authorization | Medium | CWE-915 |
-| `regex_bypass` | Regex Bypass — ^ vs \\A anchor | Validation | Medium | CWE-185 |
-| `unsafe_file_upload` | Unsafe File Upload — MIME validation disabled | Upload | Medium | CWE-434 |
-| `log_leakage` | Log Leakage — parameter filter disabled | Logging | Easy | CWE-532 |
+| `regex_bypass` | Regex Bypass via ^ and $ | Validation | Medium | CWE-185 |
+| `unsafe_file_upload` | Unsafe File Upload | Upload | Medium | CWE-434 |
+| `log_leakage` | Log Leakage | Logging | Easy | CWE-532 |
 | `css_injection` | CSS Injection via label color | XSS | Medium | CWE-79 |
 | `header_removal` | HTTP Security Headers Removed | Headers | Easy | CWE-693 |
 | `csp_disable` | Content Security Policy Disabled | Headers | Easy | CWE-693 |
@@ -382,7 +382,7 @@ HTTP テスト (`*_test.rb`) は `Net::HTTP` でレスポンスを検証しま�
 | xxe_nokogiri | 正常XMLインポート成功、XXEペイロードが展開されない | `config.noent` で `/etc/passwd` の内容がタスクの description に漏洩 |
 
 
-#### ブラウザテスト — e2e (Chromium) (16テスト)
+#### ブラウザテスト
 
 | チャレンジ | SAFEテスト | VULNテスト |
 |-----------|------|------|

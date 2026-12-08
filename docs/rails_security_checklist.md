@@ -1,4 +1,4 @@
-# Rails 7.1 セキュリティチェックリスト — タスク管理アプリ対応版
+# Rails 7.1 セキュリティチェックリスト
 
 ## 1. Cross-Site Request Forgery (CSRF) Protection
 
@@ -297,7 +297,7 @@
 ### Vulnerability: Incorrect Anchor Usage
 **Risk**: Validation bypasses allowing malicious input (XSS, injection).
 
-> **✅ このアプリでの実装**: `Task` model URL validation uses `\A` and `\z` anchors: `validates :url, format: { with: /\Ahttps?:\/\/.+\z/ }`. `User` model email validation also uses `\A` and `\z`.
+> **✅ このアプリでの実装**: `Task` model URL validation uses `\A` and `\z` anchors: `validates :url, format: { with: /\Ahttps?:\/\/.+\z/ }`. `User` model name and email validations also use `\A` and `\z`.
 
 **Mitigations**:
 - ❌ **NEVER** use `^` and `$` for string start/end in validations:
@@ -311,6 +311,7 @@
   validates :url, format: { with: /\Ahttps?:\/\/.+\z/ }, allow_blank: true
 
   # app/models/user.rb
+  validates :name, format: { with: /\A[\p{Word}-]+\z/ }, allow_blank: true
   validates :email, format: { with: /\A[\w+\-.]+@[a-z\d\-.]+\.[a-z]+\z/i }
   ```
 - ✅ Rails format validator raises exception if you use `^`/`$` without `multiline: true`

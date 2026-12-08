@@ -6,7 +6,7 @@ module Vulnerabilities
     # ログイン時の reset_session を削除し、セッション固定化攻撃を可能にする
     class SessionFixation < Base
       metadata do
-        name        "Session Fixation — reset_session 無効化"
+        name        "Session Fixation"
         category    :session
         difficulty  :medium
         description "ログイン時に reset_session が呼ばれないため、攻撃者が事前に取得したセッションIDを被害者に踏ませることでセッション固定化攻撃が成立します。"
@@ -23,7 +23,7 @@ module Vulnerabilities
           def create
             user = User.find_by(email: params[:email]&.downcase)
             if user&.authenticate(params[:password])
-              # reset_session がない — Session Fixation 脆弱性
+              # reset_session がない。Session Fixation の脆弱性
               session[:user_id] = user.id
               redirect_to tasks_path, notice: "ログインしました。"
             else

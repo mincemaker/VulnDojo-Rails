@@ -6,7 +6,7 @@ module Vulnerabilities
     # set_task を Task.find(params[:id]) に差し替え、他ユーザのタスクにアクセス可能にする
     class Idor < Base
       metadata do
-        name        "IDOR — Insecure Direct Object Reference"
+        name        "Insecure Direct Object Reference (IDOR)"
         category    :authorization
         difficulty  :easy
         description "タスクのアクセス制御が所有者スコープではなく、他ユーザのタスクを閲覧・編集・削除できます。"
@@ -22,7 +22,7 @@ module Vulnerabilities
           private
 
           def set_task
-            @task = Task.find(params[:id])  # 所有者スコープなし — IDOR 脆弱性
+            @task = Task.find(params[:id])  # 所有者スコープなし。IDOR の脆弱性
           end
         end
         prepend_to TasksController, vuln_module

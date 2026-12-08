@@ -22,7 +22,7 @@ module Vulnerabilities
           private
 
           def task_params
-            params.require(:task).permit!  # 全属性許可 — Mass Assignment 脆弱性
+            params.require(:task).permit!  # 全属性許可。Mass Assignment の脆弱性
           end
         end
         prepend_to TasksController, vuln_module

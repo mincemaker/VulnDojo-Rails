@@ -6,7 +6,7 @@ module Vulnerabilities
     # パラメータフィルタを全削除し、機密情報がログに平文で記録されるようにする
     class LogLeakage < Base
       metadata do
-        name        "Log Leakage — parameter filter disabled"
+        name        "Log Leakage"
         category    :logging
         difficulty  :easy
         description "パラメータフィルタが無効化され、パスワードやsecret_noteがログに平文で記録されます。"

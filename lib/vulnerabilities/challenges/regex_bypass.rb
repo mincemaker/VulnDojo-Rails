@@ -7,7 +7,7 @@ module Vulnerabilities
     # 「形式チェック済みだから安全」として、ヘッダーの名前をエスケープせずに出す
     class RegexBypass < Base
       metadata do
-        name        "Regex Bypass — ^ vs \\A anchor"
+        name        "Regex Bypass via ^ and $"
         category    :validation
         difficulty  :medium
         description "ユーザー名の形式チェックが ^ と $ を使っており、改行を含む名前でヘッダーに HTML を埋め込めます。"

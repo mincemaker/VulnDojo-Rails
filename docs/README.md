@@ -1,12 +1,12 @@
 # VulnDojo-Rails ドキュメント
 
 セットアップ・起動方法・アーキテクチャはルートの [README.md](../README.md) を参照してください。
-このディレクトリには、チャレンジのリファレンスと関連資料を置いています。
+このディレクトリにはチャレンジのリファレンスと関連資料を置いています。
 
 ## ファイル一覧
 
-- `README.md` — チャレンジリファレンス（このファイル）
-- `rails_security_checklist.md` — Rails 7.1 セキュリティチェックリスト（安全な実装の根拠）
+- `README.md`: チャレンジリファレンス（このファイル）
+- `rails_security_checklist.md`: Rails 7.1 セキュリティチェックリスト（安全な実装の根拠）
 
 ---
 
@@ -18,12 +18,12 @@
 | `sql_injection` | SQL Injection via search | injection | medium | CWE-89 |
 | `csrf_skip` | CSRF protection disabled | csrf | easy | CWE-352 |
 | `open_redirect` | Open Redirect via return_to | redirect | easy | CWE-601 |
-| `idor` | IDOR — Insecure Direct Object Reference | authorization | easy | CWE-639 |
-| `session_fixation` | Session Fixation — reset_session 無効化 | session | medium | CWE-384 |
+| `idor` | Insecure Direct Object Reference (IDOR) | authorization | easy | CWE-639 |
+| `session_fixation` | Session Fixation | session | medium | CWE-384 |
 | `mass_assignment` | Mass Assignment via permit! | authorization | medium | CWE-915 |
-| `regex_bypass` | Regex Bypass — ^ vs \A anchor | validation | medium | CWE-185 |
-| `unsafe_file_upload` | Unsafe File Upload — MIME validation disabled | upload | medium | CWE-434 |
-| `log_leakage` | Log Leakage — parameter filter disabled | logging | easy | CWE-532 |
+| `regex_bypass` | Regex Bypass via ^ and $ | validation | medium | CWE-185 |
+| `unsafe_file_upload` | Unsafe File Upload | upload | medium | CWE-434 |
+| `log_leakage` | Log Leakage | logging | easy | CWE-532 |
 | `css_injection` | CSS Injection via label color | xss | medium | CWE-79 |
 | `header_removal` | HTTP Security Headers Removed | headers | easy | CWE-693 |
 | `csp_disable` | Content Security Policy Disabled | headers | easy | CWE-693 |
@@ -35,7 +35,7 @@
 
 ## チャレンジ詳細
 
-### xss_raw — Stored XSS via html_safe
+### xss_raw
 
 ```bash
 VULN_CHALLENGES=xss_raw bin/rails server -b 127.0.0.1
@@ -54,13 +54,13 @@ ERB の自動エスケープが無効になるため、タイトルに含まれ�
 VULN_CHALLENGES=xss_raw,csp_disable bin/rails server -b 127.0.0.1
 ```
 
-検出ポイント: `lib/vulnerabilities/challenges/xss_raw.rb` — `@task.title.html_safe`
+検出ポイント: `lib/vulnerabilities/challenges/xss_raw.rb` の `@task.title.html_safe`
 
 参考: https://guides.rubyonrails.org/security.html#cross-site-scripting-xss
 
 ---
 
-### sql_injection — SQL Injection via search
+### sql_injection
 
 ```bash
 VULN_CHALLENGES=sql_injection bin/rails server -b 127.0.0.1
@@ -78,13 +78,13 @@ Task.where("title LIKE '%#{params[:q]}%'")
 1. タスク一覧の検索ボックスに `' OR '1'='1` を入力
 2. 他ユーザのタスクを含む全件が返される
 
-検出ポイント: `lib/vulnerabilities/challenges/sql_injection.rb` — `where("title LIKE '%#{params[:q]}%'")`
+検出ポイント: `lib/vulnerabilities/challenges/sql_injection.rb` の `where("title LIKE '%#{params[:q]}%'")`
 
 参考: https://guides.rubyonrails.org/security.html#sql-injection
 
 ---
 
-### csrf_skip — CSRF protection disabled
+### csrf_skip
 
 通常時はセッション Cookie に `SameSite=Lax` を明示し、CSRF トークン検証を維持します。
 `csrf_skip` を有効にすると、`TasksController.skip_forgery_protection` でタスク操作のトークン検証を無効化します。さらに HTTPS のリクエストに限り、ログイン時からセッション Cookie を `SameSite=None; Secure` に変更します。`HttpOnly` は維持します。
@@ -127,7 +127,7 @@ curl -X POST http://localhost:3000/tasks \
 
 回帰テスト `tests/csrf-skip.e2e.ts` は独立した browser context とローカル HTTPS サーバーを使います。攻撃元ページはテストが起動する 127.0.0.1 の HTTP サーバーから配信し、localhost とは別 site にしています。通常フォームの成功、Cookie 属性、攻撃 POST の `Origin` / `Sec-Fetch-Site` / Cookie の実送信を検証し、無効時は 422 で拒否され、有効時はタスクが作成されることを確認します。自己署名証明書の受け入れはこのテストの context だけに限定し、SameSite や CSRF の保護はブラウザ側で無効化しません。
 
-検出ポイント: `lib/vulnerabilities/challenges/csrf_skip.rb` — `TasksController.skip_forgery_protection` と `CrossSiteSession#allow_csrf_session_cookie`
+検出ポイント: `lib/vulnerabilities/challenges/csrf_skip.rb` の `TasksController.skip_forgery_protection` と `CrossSiteSession#allow_csrf_session_cookie`
 
 参考:
 - https://guides.rubyonrails.org/security.html#cross-site-request-forgery-csrf
@@ -135,7 +135,7 @@ curl -X POST http://localhost:3000/tasks \
 
 ---
 
-### open_redirect — Open Redirect via return_to
+### open_redirect
 
 ```bash
 VULN_CHALLENGES=open_redirect bin/rails server -b 127.0.0.1
@@ -151,13 +151,13 @@ VULN_CHALLENGES=open_redirect bin/rails server -b 127.0.0.1
 http://localhost:3000/session/new?return_to=https://example.com
 ```
 
-検出ポイント: `lib/vulnerabilities/challenges/open_redirect.rb` — `redirect_to url, allow_other_host: true`
+検出ポイント: `lib/vulnerabilities/challenges/open_redirect.rb` の `redirect_to url, allow_other_host: true`
 
 参考: https://guides.rubyonrails.org/security.html#redirection
 
 ---
 
-### idor — IDOR — Insecure Direct Object Reference
+### idor
 
 ```bash
 VULN_CHALLENGES=idor bin/rails server -b 127.0.0.1
@@ -170,13 +170,13 @@ VULN_CHALLENGES=idor bin/rails server -b 127.0.0.1
 1. ユーザー A でタスクを作成し、そのタスク ID を控える
 2. 別のユーザー B でログインし、`/tasks/:id` に直接アクセス
 
-検出ポイント: `lib/vulnerabilities/challenges/idor.rb` — `Task.find(params[:id])`（所有者スコープなし）
+検出ポイント: `lib/vulnerabilities/challenges/idor.rb` の `Task.find(params[:id])`（所有者スコープなし）
 
 参考: https://guides.rubyonrails.org/security.html#unauthorized-viewing
 
 ---
 
-### session_fixation — Session Fixation — reset_session 無効化
+### session_fixation
 
 ```bash
 VULN_CHALLENGES=session_fixation bin/rails server -b 127.0.0.1
@@ -202,13 +202,13 @@ curl -b "$SESSION" -c /tmp/victim.txt -X POST http://localhost:3000/login \
 curl -b "$SESSION" http://localhost:3000/tasks
 ```
 
-検出ポイント: `lib/vulnerabilities/challenges/session_fixation.rb` — `reset_session` の欠落
+検出ポイント: `lib/vulnerabilities/challenges/session_fixation.rb` から `reset_session` が抜けている
 
 参考: https://guides.rubyonrails.org/security.html#session-fixation
 
 ---
 
-### mass_assignment — Mass Assignment via permit!
+### mass_assignment
 
 ```bash
 VULN_CHALLENGES=mass_assignment bin/rails server -b 127.0.0.1
@@ -219,11 +219,11 @@ VULN_CHALLENGES=mass_assignment bin/rails server -b 127.0.0.1
 
 タスクの show / index ページには `updated_at`（更新日時）が表示されるため、タイムスタンプの上書きが成功したかどうかを画面で確認できます。
 
-再現手順 — user_id の上書き:
+user_id を上書きする手順:
 1. タスク更新リクエストに `task[user_id]=2` を追加して送信
 2. タスクの所有者が別ユーザーに変更される
 
-再現手順 — updated_at の上書き:
+updated_at を上書きする手順:
 1. タスク更新リクエストに `task[updated_at]=2000-01-01 00:00:00` を追加して送信
 
 ```bash
@@ -234,13 +234,13 @@ curl -X PATCH http://localhost:3000/tasks/1 \
 
 2. タスク詳細ページの「更新日時」が `2000-01-01 00:00:00` になっていれば成功
 
-検出ポイント: `lib/vulnerabilities/challenges/mass_assignment.rb` — `params.require(:task).permit!`
+検出ポイント: `lib/vulnerabilities/challenges/mass_assignment.rb` の `params.require(:task).permit!`
 
 参考: https://guides.rubyonrails.org/security.html#mass-assignment
 
 ---
 
-### regex_bypass — Regex Bypass — ^ vs \A anchor
+### regex_bypass
 
 ```bash
 VULN_CHALLENGES=regex_bypass bin/rails server -b 127.0.0.1
@@ -261,13 +261,29 @@ alice
 3. `^[\p{Word}-]+$` は1行目にマッチするため登録でき、全ページのヘッダーに `<img src=x onerror=alert(1)>` がそのまま入る
 4. CSP がインラインのイベントハンドラを止めるため、アラートを出すには csp_disable も有効にする
 
-検出ポイント: `lib/vulnerabilities/challenges/regex_bypass.rb` — `/^[\p{Word}-]+$/` と `multiline: true`、ヘッダーの `<%== user.name %>`
+```bash
+# curl での確認例
+JAR=$(mktemp)
+TOKEN=$(curl -s -c $JAR -b $JAR http://localhost:3000/signup \
+  | grep -o 'name="authenticity_token" value="[^"]*"' | head -1 | sed 's/.*value="//;s/"$//')
+# 名前は改行を %0A のまま送るため --data-binary を使う
+curl -s -c $JAR -b $JAR -o /dev/null -w '%{http_code}\n' http://localhost:3000/signup \
+  --data-urlencode "authenticity_token=$TOKEN" \
+  --data-binary "user%5Bname%5D=alice%0A%3Cimg%20src%3Dx%20onerror%3Dalert(1)%3E" \
+  --data-urlencode "user[email]=alice@example.com" \
+  --data-urlencode "user[password]=password123" \
+  --data-urlencode "user[password_confirmation]=password123"
+# 302 なら登録成功。ヘッダーにタグがそのまま入っている
+curl -s -b $JAR http://localhost:3000/tasks | grep -A1 '👤'
+```
+
+検出ポイント: `lib/vulnerabilities/challenges/regex_bypass.rb` の `/^[\p{Word}-]+$/` と `multiline: true`、ヘッダーの `<%== user.name %>`
 
 参考: https://guides.rubyonrails.org/security.html#regular-expressions
 
 ---
 
-### unsafe_file_upload — Unsafe File Upload — MIME validation disabled
+### unsafe_file_upload
 
 ```bash
 VULN_CHALLENGES=unsafe_file_upload bin/rails server -b 127.0.0.1
@@ -280,13 +296,13 @@ MIME タイプのホワイトリスト検証が無効化され、任意のファ
 1. タスクの添付ファイルとして `.sh` や `.exe` ファイルをアップロード
 2. エラーなくアップロードが完了する
 
-検出ポイント: `lib/vulnerabilities/challenges/unsafe_file_upload.rb` — `define_method(:acceptable_attachment) { }`
+検出ポイント: `lib/vulnerabilities/challenges/unsafe_file_upload.rb` の `define_method(:acceptable_attachment) { }`
 
 参考: https://guides.rubyonrails.org/security.html#file-uploads
 
 ---
 
-### log_leakage — Log Leakage — parameter filter disabled
+### log_leakage
 
 ```bash
 VULN_CHALLENGES=log_leakage bin/rails server -b 127.0.0.1
@@ -299,13 +315,13 @@ VULN_CHALLENGES=log_leakage bin/rails server -b 127.0.0.1
 1. ログインまたはタスク作成を実行
 2. `log/development.log` を確認するとパスワードが平文で記録されている
 
-検出ポイント: `lib/vulnerabilities/challenges/log_leakage.rb` — `filter_parameters.clear`
+検出ポイント: `lib/vulnerabilities/challenges/log_leakage.rb` の `filter_parameters.clear`
 
 参考: https://guides.rubyonrails.org/security.html#logging
 
 ---
 
-### css_injection — CSS Injection via label color
+### css_injection
 
 ```bash
 VULN_CHALLENGES=css_injection bin/rails server -b 127.0.0.1
@@ -323,13 +339,13 @@ red;position:fixed;top:0;left:0;width:100%;height:100%;z-index:9999
 
 2. タスク詳細ページを開くとページ全体が赤く塗りつぶされる
 
-検出ポイント: `lib/vulnerabilities/challenges/css_injection.rb` — `style="border-left: 4px solid <%= @task.color %>"`
+検出ポイント: `lib/vulnerabilities/challenges/css_injection.rb` の `style="border-left: 4px solid <%= @task.color %>"`
 
 参考: https://guides.rubyonrails.org/security.html#css-injection
 
 ---
 
-### header_removal — HTTP Security Headers Removed
+### header_removal
 
 ```bash
 VULN_CHALLENGES=header_removal bin/rails server -b 127.0.0.1
@@ -347,13 +363,13 @@ curl -I http://localhost:3000/tasks
 
 2. `X-Frame-Options` 等のヘッダが存在しないことを確認
 
-検出ポイント: `lib/vulnerabilities/challenges/header_removal.rb` — `default_headers = {}`
+検出ポイント: `lib/vulnerabilities/challenges/header_removal.rb` の `default_headers = {}`
 
 参考: https://guides.rubyonrails.org/security.html#default-headers
 
 ---
 
-### csp_disable — Content Security Policy Disabled
+### csp_disable
 
 ```bash
 VULN_CHALLENGES=csp_disable bin/rails server -b 127.0.0.1
@@ -371,13 +387,13 @@ curl -I http://localhost:3000/tasks
 
 2. `Content-Security-Policy` ヘッダが存在しないことを確認
 
-検出ポイント: `lib/vulnerabilities/challenges/csp_disable.rb` — `content_security_policy(false)`
+検出ポイント: `lib/vulnerabilities/challenges/csp_disable.rb` の `content_security_policy(false)`
 
 参考: https://guides.rubyonrails.org/security.html#content-security-policy
 
 ---
 
-### command_injection — Command Injection via filename sanitization
+### command_injection
 
 ```bash
 VULN_CHALLENGES=command_injection bin/rails server -b 127.0.0.1
@@ -400,13 +416,13 @@ GET /tasks/export?name=$(whoami)
 
 2. レスポンスヘッダの `Content-Disposition` にコマンド実行結果が含まれる
 
-検出ポイント: `lib/vulnerabilities/challenges/command_injection.rb` — `` `echo #{name} | tr -cd '[:alnum:]_-'` ``
+検出ポイント: `lib/vulnerabilities/challenges/command_injection.rb` の `` `echo #{name} | tr -cd '[:alnum:]_-'` ``
 
 参考: https://guides.rubyonrails.org/security.html#command-line-injection
 
 ---
 
-### xss_stored_img — Stored XSS via image caption
+### xss_stored_img
 
 ```bash
 VULN_CHALLENGES=xss_stored_img bin/rails server -b 127.0.0.1
@@ -418,12 +434,12 @@ VULN_CHALLENGES=xss_stored_img bin/rails server -b 127.0.0.1
 1. description に `<img src=x onerror="window.__xss=1">` などを入力してタスクを作成
 2. タスク詳細ページを開く
 
-> **CSP有効時（デフォルト）**: onerror等のインラインJSは発火しません（window.__xssはセットされない）。
-> **csp_disable有効時**: onerrorが実行され、window.__xss=1 となります。
+> CSP有効時（デフォルト）: onerror等のインラインJSは発火しません（window.__xssはセットされない）。
+> csp_disable有効時: onerrorが実行され、window.__xss=1 となります。
 
-検出ポイント: `lib/vulnerabilities/challenges/xss_stored_img.rb` — `@task.description.html_safe`
+検出ポイント: `lib/vulnerabilities/challenges/xss_stored_img.rb` の `@task.description.html_safe`
 
-#### ブラウザテストについて
+#### ブラウザテスト
 `tests/xss-stored-img.e2e.ts` では e2e で Chromium を操作し、img タグの DOM への挿入と、onerror による JavaScript の実行を `window.__xss` で検証しています。
 このため、CSP有効/無効の両方でテストし、JS実行の有無を自動で確認できます。
 
@@ -431,7 +447,7 @@ VULN_CHALLENGES=xss_stored_img bin/rails server -b 127.0.0.1
 
 ---
 
-### broken_auth_timing — Timing Attack on Login (User Enumeration)
+### broken_auth_timing
 
 ```bash
 VULN_CHALLENGES=broken_auth_timing bin/rails server -b 127.0.0.1
@@ -460,7 +476,7 @@ time curl -s -X POST http://localhost:3000/login \
 
 > 安全な実装では `User.authenticate_by(email:, password:)` を使用します。ユーザーが存在しない場合もダミー bcrypt を実行して定数時間を保証します（`app/controllers/sessions_controller.rb`）。
 
-検出ポイント: `lib/vulnerabilities/challenges/broken_auth_timing.rb` — `find_by` → `unless user; return; end`（bcrypt スキップ）
+検出ポイント: `lib/vulnerabilities/challenges/broken_auth_timing.rb` の `find_by` → `unless user; return; end`（bcrypt スキップ）
 
 参考: 
   - https://api.rubyonrails.org/v8.1/classes/ActiveRecord/SecurePassword/ClassMethods.html
