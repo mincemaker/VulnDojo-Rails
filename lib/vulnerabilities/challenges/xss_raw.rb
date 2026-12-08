@@ -12,6 +12,7 @@ module Vulnerabilities
         description "タスクのタイトルがエスケープされずに表示されています。Stored XSS が可能です。"
         hint        "タスク詳細ページのタイトル表示を確認してください"
         hint        "<script>alert('XSS')</script> をタイトルに入れてみましょう"
+        hint        "CSP がインラインスクリプトを止めるため、アラートを出すには csp_disable も有効にします"
         cwe         "CWE-79"
         reference   "https://guides.rubyonrails.org/security.html#cross-site-scripting-xss"
         slot        "view:tasks/_task_title.html.erb"

@@ -10,6 +10,7 @@ module Vulnerabilities
         description "画像を添付したタスクの説明文が html_safe でキャプション表示されています。説明文に XSS ペイロードを入れることで Stored XSS が可能です。"
         hint        "画像を添付したタスクの説明欄を確認してください"
         hint        "説明欄に <img src=x onerror=alert(1)> を入力して画像を添付してみましょう"
+        hint        "CSP がインラインのイベントハンドラを止めるため、アラートを出すには csp_disable も有効にします"
         cwe         "CWE-79"
         reference   "https://guides.rubyonrails.org/security.html#cross-site-scripting-xss"
         slot        "view:tasks/_task_attachment.html.erb"
