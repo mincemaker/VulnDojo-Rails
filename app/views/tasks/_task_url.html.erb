@@ -1,0 +1,6 @@
+<% if task.url.present? %>
+  <div class="detail-row">
+    <div class="label">URL</div>
+    <div><%= link_to task.url, task.url, target: "_blank", rel: "noopener noreferrer" %></div>
+  </div>
+<% end %>

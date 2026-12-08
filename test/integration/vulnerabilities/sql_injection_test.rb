@@ -75,3 +75,13 @@ class SqlInjectionTest < ActiveSupport::TestCase
                     "SQLi must leak UserB's task that UserA should never see"
   end
 end
+
+# メタデータだけを読むのでサーバーを起動しない
+class SqlInjectionHintTest < ActiveSupport::TestCase
+  test "hint suggests the payload the VULN test proves to leak data" do
+    payload = SqlInjectionTest::SQLI_PAYLOAD
+    hints = Vulnerabilities::Challenges::SqlInjection.meta[:hints]
+    assert hints.any? { |hint| hint.include?(payload) },
+      "A hint must name #{payload.inspect}; the search WHERE clause is parenthesized, so '-- comments break it"
+  end
+end

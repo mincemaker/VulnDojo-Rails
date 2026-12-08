@@ -35,12 +35,7 @@
     <div><%= @task.updated_at.strftime("%Y-%m-%d %H:%M:%S") %></div>
   </div>
 
-  <% if @task.url.present? %>
-    <div class="detail-row">
-      <div class="label">URL</div>
-      <div><%= link_to @task.url, @task.url, target: "_blank", rel: "noopener noreferrer" %></div>
-    </div>
-  <% end %>
+  <%= render 'task_url', task: @task %>
 
   <%= render 'url_preview' %>
 

@@ -6,8 +6,9 @@ require_relative "e2e_helper"
 class RegexBypassTest < ActiveSupport::TestCase
   include E2EHelper
 
-  # 改行を含む悪意あるURL: 1行目が javascript: 、2行目が http://...
-  BYPASS_URL = "javascript:alert(1)\nhttp://legit.example.com"
+  # 改行を含む悪意あるURL: 1行目が javascript: 、2行目が https://...
+  # ブラウザは URL 中の改行を取り除くため、// で2行目をコメントにする
+  BYPASS_URL = "javascript:alert(1)//\nhttps://example.com"
   LEGIT_URL  = "https://example.com"
 
   setup do
@@ -45,8 +46,19 @@ class RegexBypassTest < ActiveSupport::TestCase
 
   test "VULN: multiline bypass URL passes ^ anchor validation" do
     result = create_task_with_url(@vuln_server, url: BYPASS_URL)
-    # ^ anchor matches the http:// on the second line
+    # ^ anchor matches the https:// on the second line
     assert_equal "302", result[:response].code,
       "Multiline URL should pass ^ anchor validation (regex bypass vulnerability)"
+  end
+end
+
+# メタデータだけを読むのでサーバーを起動しない
+class RegexBypassHintTest < ActiveSupport::TestCase
+  test "hint suggests the payload the VULN test proves to pass validation" do
+    hints = Vulnerabilities::Challenges::RegexBypass.meta[:hints]
+    shown = RegexBypassTest::BYPASS_URL.sub("\n", "\\n")
+    assert hints.any? { |hint| hint.include?(shown) }, "A hint must name #{shown}"
+    assert hints.any? { |hint| hint.include?("csp_disable") },
+      "CSP blocks javascript: URLs, so a hint must say csp_disable is needed to run the link"
   end
 end

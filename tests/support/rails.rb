@@ -23,6 +23,8 @@ if ARGV.first == "serve"
       [3102, "css_injection"],
       [3103, "xss_raw"],
       [3104, "xss_raw,csp_disable"],
+      [3109, "regex_bypass"],
+      [3110, "regex_bypass,csp_disable"],
       [3105, "xss_stored_img"],
       [3106, "xss_stored_img,csp_disable"]
     ].each do |port, challenges, tls|

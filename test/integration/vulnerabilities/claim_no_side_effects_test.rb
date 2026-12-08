@@ -41,7 +41,7 @@ class ClaimNoSideEffectsTest < ActiveSupport::TestCase
   end
 
   test "regex_bypass slot name matches declaration" do
-    assert_equal ["Task.url_format_validator"],
+    assert_equal ["Task.url_format_validator", "view:tasks/_task_url.html.erb"],
                  Vulnerabilities::Challenges::RegexBypass.new.claim!
   end
 
