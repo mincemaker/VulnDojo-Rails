@@ -301,8 +301,8 @@ docker compose -f compose.yaml -f compose.e2e.yaml run --rm e2e npx e2e run test
 ### テストの仕組み
 
 e2e への移行状況と検証結果は [MIGRATION.md](MIGRATION.md) に記録しています。
-CSS injection、XSS raw、画像添付の XSS、CSP、CSRF、Regex Bypass のブラウザテストを e2e で実行できます。
-ブラウザテストは全14件で、Minitest から移行した12件と、e2e で新たに書いた regex_bypass の2件です。
+CSS injection、XSS raw、画像添付の XSS、CSP、CSRF、Regex Bypass、反射型 XSS のブラウザテストを e2e で実行できます。
+ブラウザテストは全16件で、Minitest から移行した12件と、e2e で新たに書いた regex_bypass と xss_reflected の各2件です。
 
 ```bash
 docker compose -f compose.yaml -f compose.e2e.yaml build e2e
@@ -312,7 +312,7 @@ docker compose -f compose.yaml -f compose.e2e.yaml run --rm e2e npx e2e run
 ```
 
 Minitest と e2e は DB を共有するため順番に実行してください。
-テストは Docker 内で実行します。現在の14件はモデルを呼ばないため、AI のログインや API キーは不要です。
+テストは Docker 内で実行します。現在の16件はモデルを呼ばないため、AI のログインや API キーは不要です。
 
 このリポジトリには初期化済みの設定・テスト・npm 依存関係をコミットしています。clone 後に `npx e2e init` を実行する必要はありません。`init` は新しいプロジェクトを初期化するときに使用します。
 
@@ -381,7 +381,7 @@ HTTP テスト (`*_test.rb`) は `Net::HTTP` でレスポンスを検証しま�
 | xxe_nokogiri | 正常XMLインポート成功、XXEペイロードが展開されない | `config.noent` で `/etc/passwd` の内容がタスクの description に漏洩 |
 
 
-#### ブラウザテスト — e2e (Chromium) (14テスト)
+#### ブラウザテスト — e2e (Chromium) (16テスト)
 
 | チャレンジ | SAFEテスト | VULNテスト |
 |-----------|------|------|
@@ -391,6 +391,7 @@ HTTP テスト (`*_test.rb`) は `Net::HTTP` でレスポンスを検証しま�
 | xss_stored_img | description のエスケープと CSP による実行遮断 | DOM への挿入と CSP 無効時の onerror 実行 |
 | csrf_skip | 別オリジンからのフォーム POST に `SameSite=Lax` のセッション Cookie が付かず 422 | `SameSite=None` の Cookie が付き、トークンなしでタスクが作成される |
 | regex_bypass | なし。改行 URL の拒否は Minitest で検証 | 保存された `javascript:` リンクは CSP が有効ならブロックされ、csp_disable と組み合わせるとクリックで JS を実行する |
+| xss_reflected | なし。エスケープは Minitest で検証 | ヒントの `<script>` を検索語に入れると、CSP が有効ならブロックされ、csp_disable と組み合わせると実行される |
 
 > XSS系チャレンジはCSP（Content-Security-Policy）が有効な場合、onerror等のインラインJSは発火しません。`csp_disable`と組み合わせることで実際にJSが実行される挙動をブラウザテストで検証できます。
 
@@ -503,7 +504,7 @@ VulnDojo-Rails/
 │   ├── e2e_helper.rb                    # サーバー管理 + セッション管理 (HTTP)
 │   ├── xss_stored_img_test.rb           # 画像キャプションXSS HTTPテスト
 │   └── *_test.rb                        # HTTP レベル E2E テスト等
-├── tests/                              # e2e ブラウザテスト14件
+├── tests/                              # e2e ブラウザテスト16件
 │   ├── *.e2e.ts                        # DOM・JS・計算済みスタイルの検証
 │   └── support/                        # Rails 起動・HTTP ヘルパー・画像添付
 ├── config/

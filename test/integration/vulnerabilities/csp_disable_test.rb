@@ -31,3 +31,16 @@ class CspDisableTest < ActiveSupport::TestCase
     assert_nil csp, "CSP header should be missing (CSP disabled vulnerability)"
   end
 end
+
+# メタデータだけを読むのでサーバーを起動しない
+class XssHintsMentionCspDisableTest < ActiveSupport::TestCase
+  [
+    Vulnerabilities::Challenges::XssRaw,
+    Vulnerabilities::Challenges::XssReflected,
+    Vulnerabilities::Challenges::XssStoredImg
+  ].each do |challenge|
+    test "#{challenge.name.demodulize} hints say csp_disable is needed to run the payload" do
+      assert challenge.meta[:hints].any? { |hint| hint.include?("csp_disable") }
+    end
+  end
+end

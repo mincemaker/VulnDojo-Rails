@@ -12,6 +12,7 @@ module Vulnerabilities
         description "タスク一覧の検索結果ラベルで検索キーワードがエスケープされずに出力されます。Reflected XSS が可能です。"
         hint        "タスク一覧で検索してみましょう"
         hint        "?q=<script>alert(1)</script> を URL に入れてみましょう"
+        hint        "CSP がインラインスクリプトを止めるため、アラートを出すには csp_disable も有効にします"
         cwe         "CWE-79"
         reference   "https://guides.rubyonrails.org/security.html#cross-site-scripting-xss"
         slot        "view:tasks/_search_label.html.erb"
