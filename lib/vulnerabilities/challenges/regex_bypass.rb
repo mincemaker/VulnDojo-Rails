@@ -3,51 +3,39 @@
 module Vulnerabilities
   module Challenges
     # チャレンジ8: Regex Bypass
-    # URLバリデーションを /^https?:\/\// に差し替え、
-    # 改行を含む入力でバイパス可能にする
+    # ユーザー名の形式チェックを ^...$ に差し替え、改行を挟んだ名前で検証をすり抜けられるようにする。
+    # 「形式チェック済みだから安全」として、ヘッダーの名前をエスケープせずに出す
     class RegexBypass < Base
       metadata do
         name        "Regex Bypass — ^ vs \\A anchor"
         category    :validation
         difficulty  :medium
-        description "URLバリデーションの正規表現が ^ を使っており、改行を含む入力でバイパスできます。"
+        description "ユーザー名の形式チェックが ^ と $ を使っており、改行を含む名前でヘッダーに HTML を埋め込めます。"
         hint        "\\A と ^ の違いを確認してください"
-        hint        "URL に javascript:alert(1)//\\nhttps://example.com のような値を送ってみましょう。URL 入力欄は改行を取り除くため、フォーム以外から送ります"
-        hint        "保存したリンクをクリックして JS を実行するには、CSP を無効にする csp_disable も有効にします"
+        hint        "Rails は ^ や $ を含む format バリデーションを、multiline: true を付けない限り拒否します。なぜでしょうか"
+        hint        "名前に alice\\n<img src=x onerror=alert(1)> を送ってみましょう。名前の入力欄は改行を取り除き、フォームから送ると改行が \\r\\n に変わるため、curl などで改行を %0A として送ります"
+        hint        "スクリプトを実行するには、CSP を無効にする csp_disable も有効にします"
         cwe         "CWE-185"
         reference   "https://guides.rubyonrails.org/security.html#regular-expressions"
-        slot        "Task.url_format_validator", "view:tasks/_task_url.html.erb"
+        slot        "User.name_format_validator", "view:layouts/_current_user_name.html.erb"
       end
 
       def apply!
-        # リンクを同じタブで開かせ、保存された javascript: URL がクリックで実行されるようにする
-        inject_view "tasks/_task_url.html.erb", <<~'ERB'
-          <% if task.url.present? %>
-            <div class="detail-row">
-              <div class="label">URL</div>
-              <div><%= link_to task.url, task.url %></div>
-            </div>
-          <% end %>
+        # 名前は文字・数字・_・- しか通さないので、エスケープは要らないと判断した
+        inject_view "layouts/_current_user_name.html.erb", <<~'ERB'
+          <span>👤 <%== user.name %></span>
         ERB
 
-        # Task モデルの url バリデーションを差し替える
-        # \A -> ^ に変更 (行頭マッチになるため改行後の文字列が通過)
-        Task.class_eval do
-          # 既存のバリデーションを削除
-          _validators[:url]&.reject! { |v| v.is_a?(ActiveModel::Validations::FormatValidator) }
-          _validate_callbacks.each do |callback|
-            if callback.filter.is_a?(ActiveModel::Validations::FormatValidator) &&
-               callback.filter.attributes.include?(:url)
-              _validate_callbacks.delete(callback)
-            end
-          end
+        User.class_eval do
+          name_format = ->(v) { v.is_a?(ActiveModel::Validations::FormatValidator) && v.attributes.include?(:name) }
+          _validators[:name]&.reject!(&name_format)
+          _validate_callbacks.select { |cb| name_format.(cb.filter) }.each { |cb| _validate_callbacks.delete(cb) }
 
-          # ^ を使った脆弱なバリデーションを追加
-          validates :url,
-                    format: { with: /^https?:\/\/.+/m,  # ^ = 行頭マッチ (脆弱)
-                              message: "は http:// または https:// で始まる必要があります",
-                              multiline: true },
-                    allow_blank: true
+          # ^ と $ は行ごとに判定するため、どれか1行が合えば通る。
+          # Rails が拒否するので multiline: true を付けて黙らせた
+          validates :name,
+                    format: { with: /^[\p{Word}-]+$/, multiline: true,
+                              message: "は文字・数字・_・- のみ使えます", allow_blank: true }
         end
       end
     end

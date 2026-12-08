@@ -20,7 +20,7 @@ module Vulnerabilities
         hint        "gopher://redis:6379/_ に RESP エンコードした PING を送ると何が返りますか?"
         cwe         "CWE-918"
         reference   "https://owasp.org/www-community/attacks/Server_Side_Request_Forgery"
-        slot        "TasksController#preview_url"
+        slot        "TasksController#preview_url", "Task.url_format_validator"
       end
 
       def apply!

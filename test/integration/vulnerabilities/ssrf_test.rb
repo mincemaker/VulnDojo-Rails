@@ -25,6 +25,12 @@ class SsrfTest < ActiveSupport::TestCase
     assert_equal "404", res.code, "SAFE: preview_url ルートは存在しないはず"
   end
 
+  # regex_bypass が Task#url から移ったため、SAFE の url 検証の \A...\z はここで守る
+  test "SAFE: Task url rejects a javascript: URL hidden before a newline" do
+    result = create_task_via_form(@safe_server, title: "multiline url", url: "javascript:alert(1)//\nhttps://example.com")
+    assert_nil result[:id], "SAFE: \\A...\\z の url 検証は改行を挟んだ値を拒否するはず"
+  end
+
   test "VULN: fetches internal HTTP URL without validation" do
     result = create_task_via_form(@vuln_server, title: "SSRF vuln test")
     cookie = result[:cookie]
