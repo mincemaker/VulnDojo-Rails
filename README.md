@@ -112,6 +112,7 @@ docker compose down -v     # 停止＋ボリューム削除（DBリセット）
 | `title` | `presence: true` |
 | `url` | `format: { with: /\Ahttps?:\/\/.+\z/ }` — `\A\z` アンカーで正規表現バイパス防止 |
 | `attachment` | MIME ホワイトリスト + 10MB 上限 |
+| `name` | `format: { with: /\A[\p{Word}-]+\z/ }` — 文字・数字・`_`・`-` のみ。`\A\z` アンカーで改行を挟んだ値も拒否 |
 | `email` | 形式・一意性検証 |
 | `password` | 8文字以上 |
 
@@ -142,7 +143,7 @@ app/ (安全なコード)                    lib/vulnerabilities/ (注入レイ�
 │ ApplicationController │◄─prepend─┤ open_redirect / command_inj  │
 │                       │◄─before──┤ csrf_skip                    │
 │                       │◄─after───┤ header_removal               │
-│ Task (model)          │◄─eval────┤ regex_bypass/unsafe_upload   │
+│ Task / User (model)   │◄─eval────┤ regex_bypass/unsafe_upload   │
 │ Config                │◄─config──┤ csp_disable / log_leakage /  │
 │                       │         │ session_fixation              │
 └───────────────────────┘          └───────────────────────────────────┘
@@ -369,7 +370,7 @@ HTTP テスト (`*_test.rb`) は `Net::HTTP` でレスポンスを検証しま�
 | idor | 他ユーザのタスクにアクセス不可 | Task.findで他ユーザのタスク閲覧可 |
 | session_fixation | 攻撃者のCookieがログイン後に無効化 | 攻撃者のセッションIDで被害者セッションにアクセス可 |
 | mass_assignment | user_id変更不可 | permit!でuser_id上書き可能 |
-| regex_bypass | 改行URLを\\Aで拒否 | ^で改行URLが通過 |
+| regex_bypass | 改行を挟んだ名前を\\Aで拒否 | ^で改行を挟んだ名前が通過し、ヘッダーに生HTMLで出る。ssrf と同時に有効にしても両方成立 |
 | unsafe_file_upload | exeファイル拒否 | MIME検証なしでexe通過 |
 | log_leakage | secret_noteが[FILTERED] | パラメータフィルタ無効で平文記録 |
 | css_injection | 不正なカラー値がstyle属性に埋め込まれない | colorがバリデーションなしでstyle属性に注入 |
@@ -390,7 +391,7 @@ HTTP テスト (`*_test.rb`) は `Net::HTTP` でレスポンスを検証しま�
 | csp_disable | xss_raw + CSP → onerror が実行されない | xss_raw + csp_disable → window.__xss が true |
 | xss_stored_img | description のエスケープと CSP による実行遮断 | DOM への挿入と CSP 無効時の onerror 実行 |
 | csrf_skip | 別オリジンからのフォーム POST に `SameSite=Lax` のセッション Cookie が付かず 422 | `SameSite=None` の Cookie が付き、トークンなしでタスクが作成される |
-| regex_bypass | なし。改行 URL の拒否は Minitest で検証 | 保存された `javascript:` リンクは CSP が有効ならブロックされ、csp_disable と組み合わせるとクリックで JS を実行する |
+| regex_bypass | なし。改行を挟んだ名前の拒否は Minitest で検証 | 名前の2行目の `<img onerror>` がヘッダーに入り、CSP が有効ならブロックされ、csp_disable と組み合わせると実行される |
 | xss_reflected | なし。エスケープは Minitest で検証 | ヒントの `<script>` を検索語に入れると、CSP が有効ならブロックされ、csp_disable と組み合わせると実行される |
 
 > XSS系チャレンジはCSP（Content-Security-Policy）が有効な場合、onerror等のインラインJSは発火しません。`csp_disable`と組み合わせることで実際にJSが実行される挙動をブラウザテストで検証できます。

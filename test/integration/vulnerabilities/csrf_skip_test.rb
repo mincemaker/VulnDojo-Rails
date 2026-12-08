@@ -92,12 +92,13 @@ class CsrfSkipTest < ActiveSupport::TestCase
   private
 
   def signup_cookie(server)
-    email = "csrf_#{SecureRandom.hex(6)}@example.com"
+    name = "csrf_#{SecureRandom.hex(6)}"
+    email = "#{name}@example.com"
     signup = server.get("/signup")
     created = server.post("/signup", headers: { "Cookie" => latest_cookie(signup) },
       body: URI.encode_www_form(
         "authenticity_token" => extract_csrf_token(signup.body),
-        "user[name]" => email,
+        "user[name]" => name,
         "user[email]" => email,
         "user[password]" => TEST_USER_PASSWORD,
         "user[password_confirmation]" => TEST_USER_PASSWORD

@@ -41,8 +41,13 @@ class ClaimNoSideEffectsTest < ActiveSupport::TestCase
   end
 
   test "regex_bypass slot name matches declaration" do
-    assert_equal ["Task.url_format_validator", "view:tasks/_task_url.html.erb"],
+    assert_equal ["User.name_format_validator", "view:layouts/_current_user_name.html.erb"],
                  Vulnerabilities::Challenges::RegexBypass.new.claim!
+  end
+
+  # ssrf は Task#url のバリデーションを書き換えるので、その slot を宣言して競合を検出させる
+  test "ssrf declares the Task url validator it replaces" do
+    assert_includes Vulnerabilities::Challenges::Ssrf.new.claim!, "Task.url_format_validator"
   end
 
   test "unsafe_file_upload slot name matches declaration" do

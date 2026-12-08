@@ -246,20 +246,22 @@ curl -X PATCH http://localhost:3000/tasks/1 \
 VULN_CHALLENGES=regex_bypass bin/rails server -b 127.0.0.1
 ```
 
-`Task` モデルの URL バリデーションが `\A` から `^` に差し替えられます。
-`^` は行頭にマッチするため、改行に続く文字列がバリデーションをすり抜けます。
+`User` モデルの名前の形式チェックが `\A...\z` から `^...$` に差し替えられ、ヘッダーの名前がエスケープされずに出力されます。
+`^` と `$` は行ごとにマッチするため、どれか1行が形式に合えば、ほかの行に何を書いてもバリデーションを通ります。
 
 再現手順:
-1. タスクの URL フィールドに以下を入力
+1. サインアップ画面を開き、CSRF トークンとセッション Cookie を取得する
+2. 名前を次の2行にして登録する。名前の入力欄は改行を取り除き、フォームから送ると改行が `\r\n` に変わるため、curl などで改行を `%0A` として送る
 
 ```
-http://legitimate.example
-javascript:alert(1)
+alice
+<img src=x onerror=alert(1)>
 ```
 
-2. `^https?://` は最初の行にマッチするためバリデーションが通過する
+3. `^[\p{Word}-]+$` は1行目にマッチするため登録でき、全ページのヘッダーに `<img src=x onerror=alert(1)>` がそのまま入る
+4. CSP がインラインのイベントハンドラを止めるため、アラートを出すには csp_disable も有効にする
 
-検出ポイント: `lib/vulnerabilities/challenges/regex_bypass.rb` — `/^https?:\/\/.+/m`（`^` 使用）
+検出ポイント: `lib/vulnerabilities/challenges/regex_bypass.rb` — `/^[\p{Word}-]+$/` と `multiline: true`、ヘッダーの `<%== user.name %>`
 
 参考: https://guides.rubyonrails.org/security.html#regular-expressions
 
