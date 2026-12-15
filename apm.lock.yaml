@@ -14,11 +14,11 @@ dependencies:
   - .claude/skills/merge-pr-rails
   - .claude/skills/merge-pr-rails/SKILL.md
   deployed_file_hashes:
-    .agents/skills/merge-pr-rails/SKILL.md: sha256:89e23032f3c7d9d87719d0f77e8b299e9f384bf7d6362cc98d63b6949e2c67dd
-    .claude/skills/merge-pr-rails/SKILL.md: sha256:89e23032f3c7d9d87719d0f77e8b299e9f384bf7d6362cc98d63b6949e2c67dd
+    .agents/skills/merge-pr-rails/SKILL.md: sha256:89abd6e8c0c1afe9caf238adf917f23ee01172425905ed36bc72a6d1bf79fbb5
+    .claude/skills/merge-pr-rails/SKILL.md: sha256:89abd6e8c0c1afe9caf238adf917f23ee01172425905ed36bc72a6d1bf79fbb5
   source: local
   local_path: ./skills/merge-pr-rails
-  content_hash: sha256:cf61235c0681c40d96bb16e620bf95db4838cf87f9b1636e1058d211f58a01a8
+  content_hash: sha256:b80865cc3e109e69f62142a8666e42eb18c4f112deb8f7bdfea572bdd9336cb9
 - repo_url: tester-army/e2e
   name: e2e
   host: github.com
@@ -195,7 +195,7 @@ deployments:
   owners:
   - ./skills/merge-pr-rails
   active_owner: ./skills/merge-pr-rails
-  content_hash: sha256:89e23032f3c7d9d87719d0f77e8b299e9f384bf7d6362cc98d63b6949e2c67dd
+  content_hash: sha256:89abd6e8c0c1afe9caf238adf917f23ee01172425905ed36bc72a6d1bf79fbb5
 - kind: project-relative
   target: agent-skills
   value: .agents/skills/migrate-to-e2e
@@ -321,7 +321,7 @@ deployments:
   owners:
   - ./skills/merge-pr-rails
   active_owner: ./skills/merge-pr-rails
-  content_hash: sha256:89e23032f3c7d9d87719d0f77e8b299e9f384bf7d6362cc98d63b6949e2c67dd
+  content_hash: sha256:89abd6e8c0c1afe9caf238adf917f23ee01172425905ed36bc72a6d1bf79fbb5
 - kind: project-relative
   target: claude
   value: .claude/skills/migrate-to-e2e

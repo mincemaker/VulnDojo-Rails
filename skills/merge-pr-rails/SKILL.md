@@ -34,7 +34,7 @@ gh auth status
 - テストコマンド: `<compose> run --rm web bin/rails test`
 - **push はユーザーが実行する**。エージェントは実行しない。
 - コミットが必要な場合は staged diff とコミットメッセージ案を提示し、ユーザーの承認を待つ。
-- 削除は対象のパスや volume と理由を提示し、ユーザーの承認を待つ。Step 5・9 も例外ではない。
+- 削除は対象のパスや volume と理由を提示し、ユーザーの承認を待つ。Step 9 も例外ではない。
 
 実行環境の権限やサンドボックスで操作が拒否された場合は、原因を報告してユーザーに確認する。
 権限制限を迂回しない。sudo や root が必要な操作も、目的・コマンド・破壊性を説明して承認を待つ。
@@ -190,14 +190,12 @@ git -C <worktree> add Dockerfile
 何をすれば反映されるかは、Step 1 で記録した変更ファイルから決まる。この環境では
 更新が実物に届くまでにいくつか段があり、途中で止まりやすい。
 
-Ruby の依存が変わったなら、イメージのビルドと `bundle_cache` volume の両方を新しくする。
-volume はイメージ内の `/usr/local/bundle` を覆い隠すので、volume を残したまま
-ビルドし直しても古い gem が使われ続ける。ビルド中に Dockerfile の `RUN bundle install`
-が走るため、その後に `bundle install` を足す必要はない。
+Ruby の依存が変わったなら、イメージをビルドし直す。gem は Dockerfile の
+`RUN bundle install` でイメージに入るので、その後に `bundle install` を足す必要はない。
+e2e のイメージは web と同じ development ステージから作られるので、e2e を走らせるなら
+そちらもビルドし直す。
 
 ```bash
-# 対象の volume と削除理由を提示し、承認後に実行する
-<wt-compose> down -v          # bundle_cache を含む全ボリュームを削除
 <wt-compose> build --no-cache web
 ```
 
@@ -240,8 +238,9 @@ csv なら CSV を吐く画面、redis ならセッションやキャッシュ�
 その依存が無ければ壊れる場所を選ぶ。Step 1 で破壊的変更を調べたなら、その影響範囲を
 ここで通しておくと、静的な判断の裏が取れる。
 
-Step 5 で volume を消していると DB が空になっている。起動しただけでは画面が出ないので、
-`bin/rails db:prepare` などで用意してから触る。
+worktree の compose プロジェクトは自前の volume を持つので、DB は空から始まる。
+テーブルは起動時に entrypoint の `db:prepare` が作るが、ユーザーはいないので、
+画面を触るならサインアップから入る。
 
 ブラウザでの操作には `agent-browser` を使う（localhost には `--allow-private` が要る）。
 起動ログも見ておく。例外や警告が出ていないことは、静かに壊れていないことの手がかりになる。
