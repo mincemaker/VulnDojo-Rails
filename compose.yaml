@@ -5,7 +5,6 @@ services:
       target: development
     volumes:
       - .:/rails
-      - bundle_cache:/usr/local/bundle
       - sqlite_storage:/rails/storage
     ports:
       - "3000:3000"
@@ -26,6 +25,5 @@ services:
       - redis_data:/data
 
 volumes:
-  bundle_cache:
   sqlite_storage:
   redis_data:
