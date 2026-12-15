@@ -30,7 +30,7 @@ bin/rails db:seed   # デモユーザ作成: demo@example.com / password123
 
 ### エージェントを使った開発の初期セットアップ
 
-Claude Code、Pi、Codex を使う場合は、[APM 0.33](https://github.com/microsoft/apm) 以降を用意し、リポジトリのルートで次を実行してください。ホスト側に `e2e`、`migrate-to-e2e`、`merge-pr-rails` のスキルを導入します。
+Claude Code、Pi、Codex を使う場合は、[APM 0.37](https://github.com/microsoft/apm) 以降を用意し、リポジトリのルートで次を実行してください。ホスト側に `e2e`、`migrate-to-e2e`、`merge-pr-rails` のスキルを導入します。
 
 ```bash
 apm install --frozen
@@ -319,7 +319,7 @@ Minitest と e2e は DB を共有するため順番に実行してください�
 
 ### エージェント用スキルの導入
 
-`e2e`、`migrate-to-e2e`、`merge-pr-rails` は `apm.yml` で管理し、依存情報を `apm.lock.yaml` に記録しています。[APM 0.33](https://github.com/microsoft/apm) 以降で、ホスト側から次を実行してください。
+`e2e`、`migrate-to-e2e`、`merge-pr-rails` は `apm.yml` で管理し、依存情報を `apm.lock.yaml` に記録しています。[APM 0.37](https://github.com/microsoft/apm) 以降で、ホスト側から次を実行してください。
 
 ```bash
 apm install --frozen
